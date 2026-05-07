@@ -53,6 +53,13 @@ public class GcsStorageConfig extends AbstractConfig {
     static final String GCP_CREDENTIALS_PATH_CONFIG = "gcs.credentials.path";
     static final String GCP_CREDENTIALS_DEFAULT_CONFIG = "gcs.credentials.default";
 
+    static final String GCS_HTTP_WRITE_TIMEOUT_MS_CONFIG = "gcs.http.write.timeout.ms";
+    private static final String GCS_HTTP_WRITE_TIMEOUT_MS_DOC = "Write timeout in ms for individual HTTP "
+        + "requests to GCS. Bounds time spent writing each request body chunk (e.g. resumable upload PUT "
+        + "chunks). Without this, writes to a half-open TCP connection block until the kernel exhausts "
+        + "tcp_retries2 (default ~15 min). 0 = infinite, -1 = library default (no override). "
+        + "Recommended: 60000.";
+
     private static final String GCP_CREDENTIALS_JSON_DOC = "GCP credentials as a JSON string. "
         + "Cannot be set together with \"" + GCP_CREDENTIALS_PATH_CONFIG + "\" "
         + "or \"" + GCP_CREDENTIALS_DEFAULT_CONFIG + "\"";
@@ -105,7 +112,14 @@ public class GcsStorageConfig extends AbstractConfig {
                 ConfigDef.Type.BOOLEAN,
                 null,
                 ConfigDef.Importance.MEDIUM,
-                GCP_CREDENTIALS_DEFAULT_DOC);
+                GCP_CREDENTIALS_DEFAULT_DOC)
+            .define(
+                GCS_HTTP_WRITE_TIMEOUT_MS_CONFIG,
+                ConfigDef.Type.INT,
+                -1,
+                ConfigDef.Range.atLeast(-1),
+                ConfigDef.Importance.MEDIUM,
+                GCS_HTTP_WRITE_TIMEOUT_MS_DOC);
     }
 
     private ProxyConfig proxyConfig = null;
@@ -154,6 +168,10 @@ public class GcsStorageConfig extends AbstractConfig {
 
     Integer resumableUploadChunkSize() {
         return getInt(GCS_RESUMABLE_UPLOAD_CHUNK_SIZE_CONFIG);
+    }
+
+    int httpWriteTimeoutMs() {
+        return getInt(GCS_HTTP_WRITE_TIMEOUT_MS_CONFIG);
     }
 
     Credentials credentials() {

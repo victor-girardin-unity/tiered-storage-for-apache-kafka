@@ -63,7 +63,8 @@ public class GcsStorage implements StorageBackend {
 
         final StorageOptions.Builder builder = StorageOptions.newBuilder()
             .setCredentials(config.credentials())
-            .setTransportOptions(new MetricCollector().httpTransportOptions(httpTransportOptionsBuilder));
+            .setTransportOptions(new MetricCollector().httpTransportOptions(
+                httpTransportOptionsBuilder, config.httpWriteTimeoutMs()));
         if (config.endpointUrl() != null) {
             builder.setHost(config.endpointUrl());
         }

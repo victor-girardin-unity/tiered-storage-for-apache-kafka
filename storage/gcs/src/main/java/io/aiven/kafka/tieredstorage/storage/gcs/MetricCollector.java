@@ -169,7 +169,10 @@ public class MetricCollector {
         }
     }
 
-    HttpTransportOptions httpTransportOptions(final HttpTransportOptions.Builder builder) {
+    HttpTransportOptions httpTransportOptions(
+        final HttpTransportOptions.Builder builder,
+        final int writeTimeoutMs
+    ) {
         return new HttpTransportOptions(builder) {
             @Override
             public HttpRequestInitializer getHttpRequestInitializer(final ServiceOptions<?, ?> serviceOptions) {
@@ -177,6 +180,9 @@ public class MetricCollector {
                 return request -> {
                     superInitializer.initialize(request);
                     request.setResponseInterceptor(metricResponseInterceptor);
+                    if (writeTimeoutMs >= 0) {
+                        request.setWriteTimeout(writeTimeoutMs);
+                    }
                 };
             }
         };
